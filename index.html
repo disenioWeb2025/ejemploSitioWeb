@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chewfood: Viaje de Diseño Web</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+        body { font-family: 'Nunito', sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .step-line {
+            position: absolute;
+            left: 50%;
+            top: 2rem;
+            bottom: 0;
+            width: 2px;
+            background-color: #e5e7eb;
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+        .active-step-line {
+            background-color: #84cc16; 
+        }
+        .tab-active {
+            border-bottom: 2px solid #65a30d;
+            color: #3f6212;
+            font-weight: 700;
+        }
+        .tab-inactive {
+            color: #6b7280;
+        }
+        .wireframe-box {
+            border: 2px dashed #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f3f4f6;
+            color: #4b5563;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .wireframe-box:hover {
+            background-color: #e5e7eb;
+            border-color: #65a30d;
+            color: #3f6212;
+        }
+    </style>
+    <!-- Chosen Palette: Fresh Greens & Warm Neutrals (Nature/Health Theme) -->
+    <!-- Application Structure Plan: A logical flow mirroring the Design Thinking process. 
+         1. Context (Task & Users): Tabs to filter user needs.
+         2. Process (Development Steps): Vertical interactive stepper to show progression.
+         3. Planning (Visual Structure): Interactive Wireframe simulation to teach layout concepts.
+         4. Evaluation (Analysis): Radar chart to visualize the qualitative feedback quantitatively, making the text analysis interactive. -->
+    <!-- Visualization & Content Choices:
+         - User Stories: Tabbed interface to reduce cognitive load and contrast perspectives.
+         - Development Steps: Vertical list with interactive highlights to emphasize the sequence.
+         - Design Criteria: Cards for quick scanning.
+         - Evaluation: Radar Chart (Spider Web) using Chart.js. Why? It's perfect for multi-criteria assessment (Reliability, Functionality, etc.), allowing users to see the "shape" of the project's success at a glance. Clicking points updates text details.
+         - NO SVG/Mermaid: All icons are Unicode or CSS shapes. Charts are Canvas. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-[#fefce8] text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-lime-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl text-lime-600 mr-2">🍏</span>
+                    <h1 class="font-bold text-xl text-gray-800">Chewfood <span class="text-lime-600 font-light">Design Journey</span></h1>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="scrollToSection('intro')" class="text-gray-600 hover:text-lime-600 transition">El Desafío</button>
+                    <button onclick="scrollToSection('process')" class="text-gray-600 hover:text-lime-600 transition">Proceso</button>
+                    <button onclick="scrollToSection('planning')" class="text-gray-600 hover:text-lime-600 transition">Planificación</button>
+                    <button onclick="scrollToSection('evaluation')" class="text-gray-600 hover:text-lime-600 transition">Evaluación</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- 1. Introduction & Task -->
+        <section id="intro" class="scroll-mt-24">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-lime-100">
+                <div class="bg-lime-50 p-6 border-b border-lime-100">
+                    <h2 class="text-2xl font-bold text-lime-800 mb-2">1. Introducción y Tarea</h2>
+                    <p class="text-lime-900">
+                        Esta sección define el objetivo principal del proyecto escolar: documentar el desarrollo de un producto alimenticio saludable mediante un sitio web. Aquí exploramos las necesidades de los usuarios que guiarán el diseño.
+                    </p>
+                </div>
+                
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- The Task -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-3 flex items-center"><span class="bg-lime-200 text-lime-800 rounded-full w-8 h-8 flex items-center justify-center mr-2">!</span> La Misión</h3>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Diseñar un sitio web que documente el desarrollo de un producto de comida saludable creado en la asignatura de Diseño y Tecnologías.
+                        </p>
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                            <p class="font-bold text-yellow-800">Historia de Usuario Principal:</p>
+                            <p class="italic text-yellow-700">"Como cliente, quiero ideas de comidas sencillas y saludables para poder tomar decisiones de alimentación sana."</p>
+                        </div>
+                    </div>
+
+                    <!-- User Stories Interaction -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-3">Necesidades del Usuario</h3>
+                        <div class="flex space-x-4 border-b border-gray-200 mb-4">
+                            <button id="tab-client" class="tab-active pb-2 px-1 transition" onclick="switchUserTab('client')">Cliente</button>
+                            <button id="tab-admin" class="tab-inactive pb-2 px-1 transition hover:text-lime-600" onclick="switchUserTab('admin')">Administrador</button>
+                        </div>
+                        
+                        <div id="content-client" class="bg-gray-50 p-4 rounded-lg min-h-[160px]">
+                            <ul class="space-y-2 text-gray-700">
+                                <li class="flex items-start"><span class="text-lime-500 mr-2">✓</span> Quiero ideas para comidas sencillas.</li>
+                                <li class="flex items-start"><span class="text-lime-500 mr-2">✓</span> Quiero encontrar artículos fácilmente (nuevo cliente).</li>
+                                <li class="flex items-start"><span class="text-lime-500 mr-2">✓</span> Quiero ver información nutricional (consciente de salud).</li>
+                                <li class="flex items-start"><span class="text-lime-500 mr-2">✓</span> Quiero ver mis favoritos (cliente recurrente).</li>
+                            </ul>
+                        </div>
+                        <div id="content-admin" class="hidden bg-gray-50 p-4 rounded-lg min-h-[160px]">
+                            <ul class="space-y-2 text-gray-700">
+                                <li class="flex items-start"><span class="text-blue-500 mr-2">⚙</span> Gestionar el contenido del sitio.</li>
+                                <li class="flex items-start"><span class="text-blue-500 mr-2">⚙</span> Asegurar que la información sea precisa.</li>
+                                <li class="flex items-start"><span class="text-blue-500 mr-2">⚙</span> Mantener el atractivo para la audiencia.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Development Process -->
+        <section id="process" class="scroll-mt-24">
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">2. Proceso de Desarrollo</h2>
+                <p class="text-gray-600 max-w-3xl">
+                    Antes de construir el sitio web, se siguió un proceso riguroso de investigación y adaptación de recetas. Interactúa con los pasos a continuación para ver los detalles de cada fase.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Stepper -->
+                <div class="lg:col-span-1 relative pl-4">
+                    <div class="step-line border-l-2 border-gray-200 absolute left-8 top-4 bottom-4 h-full"></div>
+                    <div id="steps-container" class="space-y-8 relative z-10">
+                        <!-- Steps injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Step Detail View -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-lime-100 h-full flex flex-col justify-center transition-all duration-300" id="step-detail-card">
+                        <div class="text-lime-600 font-bold tracking-wider uppercase text-sm mb-2" id="step-number-display">PASO 1</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4" id="step-title-display">Investigación</h3>
+                        <p class="text-gray-600 text-lg leading-relaxed" id="step-desc-display">
+                            Selecciona un paso a la izquierda para ver los detalles del proceso.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Visual Planning (Wireframes) -->
+        <section id="planning" class="scroll-mt-24 bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-200">
+            <div class="bg-gray-800 p-6 text-white">
+                <h2 class="text-2xl font-bold mb-2">3. Planificación Visual & Wireframe</h2>
+                <p class="text-gray-300">
+                    Basado en los bocetos (storyboards) del estudiante, esta es la estructura técnica (Wireframe) definida para el sitio "Chewfood". Es un diseño de bloques funcional.
+                </p>
+            </div>
+            
+            <div class="p-8 bg-gray-100">
+                <!-- Interactive Wireframe Simulation -->
+                <div class="max-w-4xl mx-auto bg-white border-2 border-gray-300 shadow-xl p-4 aspect-[4/3] flex flex-col gap-4 relative">
+                    <div class="absolute -top-10 left-0 bg-gray-800 text-white px-3 py-1 text-sm rounded">Estructura del Sitio</div>
+                    
+                    <!-- Header -->
+                    <div class="wireframe-box h-24 w-full border-blue-300 bg-blue-50 text-blue-700 flex-col group cursor-pointer" onclick="showWireframeInfo('header')">
+                        <span class="text-xl">HEADER</span>
+                        <span class="text-xs font-normal opacity-0 group-hover:opacity-100 transition">Título: Chewfood | Logo</span>
+                    </div>
+
+                    <!-- Navigation & Sub-nav -->
+                    <div class="flex flex-wrap gap-4">
+                        <div class="wireframe-box h-12 w-32 border-purple-300 bg-purple-50 text-purple-700 cursor-pointer" onclick="showWireframeInfo('nav')">RECIPE 1</div>
+                        <div class="wireframe-box h-12 w-32 border-purple-300 bg-purple-50 text-purple-700 cursor-pointer" onclick="showWireframeInfo('nav')">RECIPE 2</div>
+                        <div class="wireframe-box h-12 w-32 border-purple-300 bg-purple-50 text-purple-700 cursor-pointer" onclick="showWireframeInfo('nav')">DEVELOPMENT</div>
+                    </div>
+                    <div class="wireframe-box h-12 w-48 border-purple-300 bg-purple-50 text-purple-700 cursor-pointer" onclick="showWireframeInfo('gallery')">PHOTO GALLERY</div>
+
+                    <!-- Body -->
+                    <div class="wireframe-box flex-grow w-full border-green-300 bg-green-50 text-green-700 flex-col p-4 group cursor-pointer" onclick="showWireframeInfo('body')">
+                        <span class="text-xl">BODY CONTENT</span>
+                        <span class="text-sm font-normal text-center mt-2 max-w-md">
+                            Espacio principal para instrucciones paso a paso, imágenes de recetas (Hamburguesas, Muffins) e información nutricional.
+                        </span>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="wireframe-box h-16 w-full border-gray-400 bg-gray-200 text-gray-600 cursor-pointer" onclick="showWireframeInfo('footer')">
+                        FOOTER (Enlaces de retorno)
+                    </div>
+                </div>
+                
+                <div id="wireframe-info" class="mt-6 text-center text-gray-600 italic h-6">
+                    Haz clic en las secciones del wireframe para ver su función.
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Evaluation Matrix -->
+        <section id="evaluation" class="scroll-mt-24 mb-20">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">4. Evaluación del Proyecto</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Análisis final del estudiante basado en los criterios de diseño. El gráfico de radar visualiza el desempeño percibido en cada área según los comentarios cualitativos.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-white p-6 rounded-2xl shadow-lg border border-lime-100">
+                
+                <!-- Chart Section -->
+                <div class="w-full flex flex-col items-center justify-center">
+                    <h3 class="text-lg font-bold text-gray-700 mb-4">Matriz de Desempeño</h3>
+                    <div class="chart-container">
+                        <canvas id="evaluationChart"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2 text-center">Datos basados en la autoevaluación cualitativa del estudiante (1-5 escala inferida)</p>
+                </div>
+
+                <!-- Details Section -->
+                <div class="bg-gray-50 p-6 rounded-xl h-full flex flex-col border border-gray-100">
+                    <div id="eval-detail-header" class="flex items-center mb-4">
+                        <div id="eval-icon" class="w-10 h-10 rounded-full bg-lime-100 text-lime-600 flex items-center justify-center text-xl mr-3">★</div>
+                        <h3 id="eval-title" class="text-xl font-bold text-gray-800">Selecciona un criterio</h3>
+                    </div>
+                    <div class="flex-grow">
+                        <p id="eval-text" class="text-gray-600 leading-relaxed">
+                            Haz clic en los puntos del gráfico de radar o en las etiquetas para leer los comentarios específicos del estudiante sobre ese aspecto del sitio web.
+                        </p>
+                    </div>
+                    <div id="eval-improvement" class="mt-4 pt-4 border-t border-gray-200 hidden">
+                        <span class="text-xs font-bold text-red-500 uppercase tracking-wide">Área de Mejora Identificada</span>
+                        <p id="eval-improvement-text" class="text-sm text-gray-700 mt-1 italic">...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="opacity-70 text-sm">Basado en el recurso de Australian Curriculum: Technologies / Digital Technologies / Years 7 and 8.</p>
+            <p class="mt-2 font-bold text-lime-400">Interactive Project Portfolio</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA STORAGE ---
+        
+        // Development Steps Data
+        const stepsData = [
+            {
+                id: 1,
+                title: "Investigación de Recetas",
+                desc: "Buscamos en varios sitios web comidas que pensamos que eran saludables y que nos gustaría comer. La idea inicial fue encontrar un equilibrio entre sabor y salud."
+            },
+            {
+                id: 2,
+                title: "Comparación Nutricional",
+                desc: "Comparamos los ingredientes seleccionados con las Guías Alimentarias para Niños y Adolescentes de Australia y la Pirámide de Alimentos Saludables para validar su valor nutricional."
+            },
+            {
+                id: 3,
+                title: "Modificación y Testeo",
+                desc: "Elegimos tres recetas y las modificamos (ej. sustituir azúcar por vainilla, harina integral). Las preparamos en casa y realizamos pruebas de sabor con familiares."
+            },
+            {
+                id: 4,
+                title: "Cálculo de Beneficios",
+                desc: "Calculamos los beneficios específicos para la salud de las recetas modificadas para incluirlos como contenido educativo en el sitio web."
+            },
+            {
+                id: 5,
+                title: "Producción Final",
+                desc: "Llevamos a cabo la preparación final en clase, documentando el proceso con fotografías propias para la galería del sitio web."
+            }
+        ];
+
+        // Evaluation Data (Inferred scores 1-5 based on text sentiment)
+        const evaluationData = [
+            { 
+                label: "Confiabilidad", 
+                score: 4, 
+                text: "Los botones funcionan bien. Texto e imágenes cargan siempre. Recetas imprimibles (bueno para internet inestable).",
+                improvement: "El fondo debería ser blanco la próxima vez para mejor legibilidad."
+            },
+            { 
+                label: "Funcionalidad", 
+                score: 5, 
+                text: "Botones vinculados correctamente. Hay dos recetas claras (hamburguesa/cena, muffin/snack). Las fotos propias son muy instructivas.",
+                improvement: null
+            },
+            { 
+                label: "Económico", 
+                score: 5, 
+                text: "Rentable: Usamos nuestras propias fotos en lugar de comprar stock. La carga de trabajo fue manejable para un equipo de 2 personas.",
+                improvement: null
+            },
+            { 
+                label: "Accesible", 
+                score: 4, 
+                text: "El sitio es claro y fácil de leer. Buen contraste (fondo claro, texto oscuro).",
+                improvement: null
+            },
+            { 
+                label: "Ergonomía", 
+                score: 2, 
+                text: "Carga rápido por poco contenido, PERO no es 'Mobile Friendly'. Es frustrante para usuarios de celular.",
+                improvement: "Necesitamos hacerlo adaptable a móviles y falta una función de búsqueda."
+            },
+            { 
+                label: "Atractivo", 
+                score: 4, 
+                text: "Se ve bien, especialmente los colores. Las recetas están bien categorizadas.",
+                improvement: "Planeamos agregar más recetas a medida que cocinemos más."
+            }
+        ];
+
+        // --- CORE FUNCTIONS ---
+
+        // 1. Init
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSteps();
+            initChart();
+            // Load first step details by default
+            updateStepDetail(0);
+        });
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 2. User Stories Tabs
+        function switchUserTab(userType) {
+            const clientTab = document.getElementById('tab-client');
+            const adminTab = document.getElementById('tab-admin');
+            const clientContent = document.getElementById('content-client');
+            const adminContent = document.getElementById('content-admin');
+
+            if (userType === 'client') {
+                clientTab.classList.replace('tab-inactive', 'tab-active');
+                adminTab.classList.replace('tab-active', 'tab-inactive');
+                clientContent.classList.remove('hidden');
+                adminContent.classList.add('hidden');
+            } else {
+                adminTab.classList.replace('tab-inactive', 'tab-active');
+                clientTab.classList.replace('tab-active', 'tab-inactive');
+                adminContent.classList.remove('hidden');
+                clientContent.classList.add('hidden');
+            }
+        }
+
+        // 3. Render Steps
+        function renderSteps() {
+            const container = document.getElementById('steps-container');
+            container.innerHTML = '';
+            
+            stepsData.forEach((step, index) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left group flex items-center transition-all duration-200 step-btn`;
+                btn.onclick = () => updateStepDetail(index);
+                btn.innerHTML = `
+                    <div class="w-16 flex-shrink-0 flex justify-center z-10">
+                        <div class="w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold transition-all duration-300
+                            ${index === 0 ? 'bg-lime-500 border-lime-500 text-white scale-110 shadow-lg' : 'bg-white border-gray-300 text-gray-500 group-hover:border-lime-400'}" id="step-circle-${index}">
+                            ${step.id}
+                        </div>
+                    </div>
+                    <div class="pl-4 py-2">
+                        <h4 class="font-bold text-lg transition-colors ${index === 0 ? 'text-lime-700' : 'text-gray-600 group-hover:text-lime-600'}" id="step-text-${index}">
+                            ${step.title}
+                        </h4>
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        // 4. Update Step Detail
+        function updateStepDetail(index) {
+            const step = stepsData[index];
+            
+            // Update UI Circles
+            stepsData.forEach((_, i) => {
+                const circle = document.getElementById(`step-circle-${i}`);
+                const text = document.getElementById(`step-text-${i}`);
+                
+                if (i === index) {
+                    circle.className = "w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold transition-all duration-300 bg-lime-500 border-lime-500 text-white scale-110 shadow-lg";
+                    text.className = "font-bold text-lg transition-colors text-lime-700";
+                } else {
+                    circle.className = "w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold transition-all duration-300 bg-white border-gray-300 text-gray-500 hover:border-lime-400";
+                    text.className = "font-bold text-lg transition-colors text-gray-600 hover:text-lime-600";
+                }
+            });
+
+            // Update Card Content with fade effect
+            const card = document.getElementById('step-detail-card');
+            card.style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('step-number-display').innerText = `PASO ${step.id}`;
+                document.getElementById('step-title-display').innerText = step.title;
+                document.getElementById('step-desc-display').innerText = step.desc;
+                card.style.opacity = '1';
+            }, 200);
+        }
+
+        // 5. Wireframe Info
+        function showWireframeInfo(part) {
+            const infoText = document.getElementById('wireframe-info');
+            const messages = {
+                'header': 'El ENCABEZADO contiene la identidad de la marca "Chewfood" y el logo para reconocimiento inmediato.',
+                'nav': 'NAVEGACIÓN simple para acceder rápidamente a las recetas específicas y al proceso de desarrollo.',
+                'gallery': 'Acceso directo a la evidencia visual del proyecto (fotos del proceso de cocina).',
+                'body': 'EL CUERPO es dinámico: cambia según la página seleccionada para mostrar ingredientes, pasos o historia.',
+                'footer': 'PIE DE PÁGINA para navegación de cierre y derechos de autor.'
+            };
+            infoText.innerText = messages[part] || '';
+            infoText.classList.remove('text-gray-600', 'italic');
+            infoText.classList.add('text-lime-600', 'font-bold');
+            setTimeout(() => {
+                 infoText.classList.remove('text-lime-600', 'font-bold');
+                 infoText.classList.add('text-gray-600', 'italic');
+            }, 3000);
+        }
+
+        // 6. Chart.js Radar Chart
+        function initChart() {
+            const ctx = document.getElementById('evaluationChart').getContext('2d');
+            
+            const data = {
+                labels: evaluationData.map(d => d.label),
+                datasets: [{
+                    label: 'Puntuación de Evaluación',
+                    data: evaluationData.map(d => d.score),
+                    fill: true,
+                    backgroundColor: 'rgba(132, 204, 22, 0.2)', // lime-500 low opacity
+                    borderColor: 'rgb(101, 163, 13)', // lime-600
+                    pointBackgroundColor: 'rgb(101, 163, 13)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(101, 163, 13)'
+                }]
+            };
+
+            const config = {
+                type: 'radar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    elements: {
+                        line: { borderWidth: 3 }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e5e7eb' },
+                            grid: { color: '#e5e7eb' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Nunito', sans-serif", weight: 'bold' },
+                                color: '#374151'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            ticks: { display: false, stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false } // Custom interaction via onClick
+                    },
+                    onClick: (evt, activeElements) => {
+                        if (activeElements.length > 0) {
+                            const index = activeElements[0].index;
+                            updateEvalDetail(index);
+                        }
+                    }
+                }
+            };
+
+            const myChart = new Chart(ctx, config);
+
+            // Default to first item
+            updateEvalDetail(0);
+        }
+
+        function updateEvalDetail(index) {
+            const item = evaluationData[index];
+            const title = document.getElementById('eval-title');
+            const text = document.getElementById('eval-text');
+            const improvementDiv = document.getElementById('eval-improvement');
+            const improvementText = document.getElementById('eval-improvement-text');
+
+            title.innerText = item.label;
+            text.innerText = item.text;
+
+            if (item.improvement) {
+                improvementDiv.classList.remove('hidden');
+                improvementText.innerText = item.improvement;
+            } else {
+                improvementDiv.classList.add('hidden');
+            }
+        }
+
+    </script>
+</body>
+</html>
